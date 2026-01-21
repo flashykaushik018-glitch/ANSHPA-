@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ANSHPA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{background:black;color:white;}
+.hidden{display:none;}
+.page{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;}
+h1{color:#ff2d95;font-size:42px;}
+input{padding:12px;border-radius:8px;border:none;width:220px;}
+button{padding:12px 25px;border:none;border-radius:8px;background:#ff2d95;color:white;font-weight:bold;}
+.topbar{text-align:center;padding:12px;font-size:22px;border-bottom:1px solid #222;}
+.stories{display:flex;gap:10px;padding:10px;overflow-x:auto;border-bottom:1px solid #222;}
+.storyAdd{border:1px dashed #555;padding:8px 12px;border-radius:20px;font-size:12px;}
+.feed{padding-bottom:80px;}
+.post{border-bottom:1px solid #222;margin-bottom:10px;}
+.post img,.post video{width:100%;max-height:400px;object-fit:cover;}
+.info{padding:8px;}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:black;border-top:1px solid #222;display:flex;justify-content:space-around;padding:10px;}
+.bottom button{background:none;font-size:22px;}
+.reels{height:calc(100vh - 120px);overflow-y:scroll;scroll-snap-type:y mandatory;}
+.reel{height:100%;scroll-snap-align:start;}
+.reel video{width:100%;height:100%;object-fit:cover;}
+.profile{text-align:center;padding:30px;}
+</style>
+</head>
+
+<body>
+
+<div id="login" class="page">
+  <h1>ANSHPA</h1>
+  <input id="username" placeholder="Enter username">
+  <button onclick="login()">Enter</button>
+</div>
+
+<div id="app" class="hidden">
+
+  <div class="topbar" id="title">ANSHPA</div>
+
+  <div class="stories" id="stories">
+    <label class="storyAdd">+ Story
+      <input type="file" hidden accept="image/*,video/*" onchange="addStory(this)">
+    </label>
+  </div>
+
+  <div id="feed" class="feed"></div>
+  <div id="reels" class="reels hidden"></div>
+  <div id="profile" class="profile hidden"></div>
+
+  <input id="fileInput" type="file" hidden accept="image/*,video/*" onchange="addPost(this)">
+
+  <div class="bottom">
+    <button onclick="showHome()">🏠</button>
+    <button onclick="upload()">➕</button>
+    <button onclick="showReels()">🎬</button>
+    <button onclick="showProfile()">👤</button>
+  </div>
+
+</div>
+
+<script>
+let user="";
+let feed=document.getElementById("feed");
+let stories=document.getElementById("stories");
+let reels=document.getElementById("reels");
+let profile=document.getElementById("profile");
+
+function login(){
+  let n=document.getElementById("username").value;
+  if(n===""){alert("Enter username");return;}
+  user=n;
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+}
+
+function upload(){ document.getElementById("fileInput").click(); }
+
+function addPost(i){
+  let f=i.files[0]; if(!f) return;
+  let u=URL.createObjectURL(f);
+  let m=f.type.startsWith("video") ? `<video src="${u}" controls></video>` : `<img src="${u}">`;
+
+  feed.innerHTML = `<div class="post">${m}<div class="info"><b>${user}</b></div></div>` + feed.innerHTML;
+  if(f.type.startsWith("video")) reels.innerHTML = `<div class="reel"><video src="${u}" autoplay loop controls></video></div>` + reels.innerHTML;
+  i.value="";
+}
+
+function addStory(i){
+  let f=i.files[0]; if(!f) return;
+  let u=URL.createObjectURL(f);
+  let d=document.createElement("div");
+  d.innerHTML=`<img src="${u}" style="width:50px;height:50px;border-radius:50%;object-fit:cover;">`;
+  stories.appendChild(d);
+  i.value="";
+}
+
+function hideAll(){
+  feed.classList.add("hidden");
+  reels.classList.add("hidden");
+  profile.classList.add("hidden");
+}
+
+function showHome(){ hideAll(); feed.classList.remove("hidden"); title.innerText="ANSHPA"; }
+function showReels(){ hideAll(); reels.classList.remove("hidden"); title.innerText="Reels"; }
+function showProfile(){
+  hideAll(); profile.classList.remove("hidden");
+  profile.innerHTML=`<h2>${user}</h2><p>Creator on ANSHPA 🔥</p><p>Total Reels: ${reels.children.length}</p>`;
+  title.innerText="Profile";
+}
+</script>
+
+</body>
+</html>
